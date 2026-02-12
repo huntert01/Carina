@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Will you be my Valentine?</title>
+  <style>
+    :root { --bg:#fff6f8; --card:#fff; --accent:#e91e63; --muted:#666; }
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#fff0f2 0%,#fff6f8 60%); font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; color:#222; }
+    .card { background:var(--card); border-radius:16px; box-shadow:0 8px 30px rgba(0,0,0,0.08); padding:28px; width:min(520px,92vw); text-align:center; }
+    h1 { margin:0 0 10px; font-size:1.75rem; color:var(--accent); }
+    p.lead { margin:0 0 22px; color:var(--muted); }
+    .buttons { display:flex; gap:12px; justify-content:center; margin-top:8px; flex-wrap:wrap; }
+    button { border:0; padding:12px 18px; border-radius:10px; font-weight:600; cursor:pointer; font-size:1rem; }
+    button.yes { background:var(--accent); color:white; box-shadow:0 6px 20px rgba(233,30,99,0.18); }
+    button.no { background:#f0f0f0; color:#333; }
+    .result { margin-top:18px; font-size:1.05rem; }
+    .hidden { display:none; }
+    .note { margin-top:12px; color:var(--muted); font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="title">
+    <h1 id="title">Will you be my Valentine?</h1>
+    <p class="lead" id="lead">Hunter made this for you. Please choose:</p>
+
+    <div class="buttons" id="choices">
+      <button class="yes" id="yesBtn" type="button">Yes</button>
+      <button class="no" id="noBtn" type="button">No</button>
+    </div>
+
+    <div class="result hidden" id="resultArea" aria-live="polite"></div>
+    <div class="note">Your answer will appear here and in the page URL so you can share it back to Hunter.</div>
+  </div>
+
+  <script>
+    function setResult(answer) {
+      const area = document.getElementById('resultArea');
+      const choices = document.getElementById('choices');
+      choices.classList.add('hidden');
+      area.classList.remove('hidden');
+
+      if (answer === 'yes') {
+        area.innerHTML = '<strong>Yes!</strong> Thank you — Hunter will be thrilled.';
+        document.title = 'She said YES!';
+      } else if (answer === 'no') {
+        area.innerHTML = '<strong>No.</strong> Thank you for your honesty.';
+        document.title = 'Answer recorded';
+      } else {
+        choices.classList.remove('hidden');
+        area.classList.add('hidden');
+      }
+    }
+
+    function updateUrl(answer) {
+      const url = new URL(window.location);
+      url.searchParams.set('answer', answer);
+      window.history.replaceState({}, '', url);
+    }
+
+    document.getElementById('yesBtn').addEventListener('click', function () {
+      setResult('yes');
+      updateUrl('yes');
+    });
+    document.getElementById('noBtn').addEventListener('click', function () {
+      setResult('no');
+      updateUrl('no');
+    });
+
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const a = params.get('answer');
+      if (a === 'yes' || a === 'no') setResult(a);
+    })();
+  </script>
+</body>
+</html>
